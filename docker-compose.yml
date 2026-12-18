@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: synq
+      POSTGRES_PASSWORD: synq
+      POSTGRES_DB: synq
+    ports:
+      - "5432:5432"
+    volumes:
+      - synq-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synq -d synq"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://synq:synq@db:5432/synq
+      CREDENTIALS_FILE: /app/credentials.json
+    ports:
+      - "8000:8000"
+    volumes:
+      # Generate this file first: python scripts/generate_credentials.py
+      - ./credentials.json:/app/credentials.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  synq-db-data:

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+credentials.json
+.pytest_cache/
+PROJECT_GUIDE.md
+
+
